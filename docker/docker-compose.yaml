@@ -1,0 +1,28 @@
+services:
+  main-db:
+    container_name: main-db
+    build: ../databases/main-db
+    environment:
+      POSTGRES_USER: ${USER_SERVICE_USER}
+      POSTGRES_USER_TEST: ${USER_SERVICE_USER_TEST}
+      POSTGRES_PASSWORD: ${USER_SERVICE_PASSWORD}
+      POSTGRES_DB: ${USER_SERVICE_DB}
+      POSTGRES_TEST_DB: ${USER_SERVICE_TEST_DB}
+    volumes:
+      - main_data:/var/lib/postgresql/data
+    networks:
+      my_network:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    ports:
+      - "5432:5432"
+
+networks:
+  my_network:
+
+volumes:
+  main_data:
